@@ -412,7 +412,7 @@ Kamu mau nggak jadi pacarku?</p>
             const terimaEl = document.getElementById("terima");
             const reticleEl = document.getElementById("reticle");
             const buttonsEl = document.getElementById("buttons");
-            const RADIUS = 90;
+            const AVOID = 120;   // posisi baru GAMAU wajib minimal sejauh ini dari kursor
             const isTouch = window.matchMedia("(hover: none)").matches || "ontouchstart" in window;
             let px = -9999, py = -9999;
             let curX = window.innerWidth / 2, curY = window.innerHeight / 2;
@@ -422,12 +422,6 @@ Kamu mau nggak jadi pacarku?</p>
             document.title = "Hi, " + ucwords(jeneng);
             document.getElementById("nama").textContent = ucwords(jeneng);
 
-            function distToButton(x, y) {
-                const r = pindahEl.getBoundingClientRect();
-                const dx = Math.max(r.left - x, 0, x - r.right);
-                const dy = Math.max(r.top - y, 0, y - r.bottom);
-                return Math.hypot(dx, dy);
-            }
             function inRect(r, x, y) {
                 return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
             }
@@ -443,7 +437,7 @@ Kamu mau nggak jadi pacarku?</p>
                     const x = Math.random() * maxX;
                     const y = Math.random() * maxY;
                     const cx = x + w / 2, cy = y + h / 2;
-                    if (Math.hypot(cx - px, cy - py) < RADIUS) continue;
+                    if (Math.hypot(cx - px, cy - py) < AVOID) continue;
                     if (x + w > m.left - pad && x < m.right + pad &&
                         y + h > m.top - pad && y < m.bottom + pad) continue;
                     pindahEl.style.left = x + "px";
@@ -460,7 +454,8 @@ Kamu mau nggak jadi pacarku?</p>
                 reticleEl.style.transform = "translate(" + curX + "px," + curY + "px)";
                 px = curX;
                 py = curY;
-                if (pindahEl.isConnected && distToButton(px, py) < RADIUS) kabur();
+                // kabur cuma kalau kursor bener-bener udah nyentuh tombol GAMAU
+                if (pindahEl.isConnected && inRect(pindahEl.getBoundingClientRect(), curX, curY)) kabur();
             }
 
             function taruhAwal() {
