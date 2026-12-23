@@ -259,10 +259,10 @@
             touch-action: manipulation;
         }
         #btnB {
-            background: radial-gradient(circle at 35% 30%, #4d4d55, #2c2c33);
-            color: #a8a8b3;
-            border-color: #111116;
-            box-shadow: 0 3px 0 #111116;
+            background: radial-gradient(circle at 35% 30%, #8b887b, #4a4840);
+            color: #f2efe6;
+            border-color: #2f2e28;
+            box-shadow: 0 3px 0 #2f2e28;
             transform: translateY(10px);
         }
         #btnA {
@@ -366,6 +366,7 @@ Kamu mau nggak jadi pacarku?</p>
             </div>
 
             <div class="ab">
+                <button id="btnB" aria-label="Tombol B">B</button>
                 <button id="btnA" aria-label="Tombol A">A</button>
             </div>
         </div>
@@ -576,6 +577,10 @@ Kamu mau nggak jadi pacarku?</p>
             }
 
             document.getElementById("btnA").addEventListener("click", function (e) {
+                e.stopPropagation();
+                pressA();
+            });
+            document.getElementById("btnB").addEventListener("click", function (e) {
                 e.stopPropagation();
                 pressA();
             });
