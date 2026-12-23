@@ -28,7 +28,10 @@
 
     <style>
         #pindah {
-            z-index: 1; 
+            position: fixed;
+            z-index: 1;
+            touch-action: manipulation;
+            transition: left .12s ease-out, top .12s ease-out;
         }
     </style>
 </head>
@@ -50,9 +53,9 @@
             <h1 class="text-2xl font-semibold mb-4">Hi, <b id="nama"></b></h1>
             <p class="text-gray-600 mb-4" id="ungkapan"></p>
         </div>
-        
+
         <div class="container" id="buttons" hidden>
-            <button class="bg-green-500 text-white px-4 py-2 rounded hover:bg-blue-600" onclick="accept()">MAU!</button>
+            <button id="terima" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-blue-600" onclick="accept()">MAU!</button>
             <button class="absolute bg-red-500 text-white px-4 py-2 rounded hover:bg-green-600" id="pindah">GAMAU!!!</button>
         </div>
 
@@ -66,7 +69,7 @@
     <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
     <script>
         let url = window.location.pathname;
-        let nama = url.replace("/", "");
+        let nama = url.replace(/^\/+|\/+$/g, "");
         let jeneng = decodeURIComponent(nama);
         const allButton = $("#buttons");
 
@@ -80,10 +83,6 @@
             let nama = $("#nama").text();
             $("#ungkapan").html(`Terima kasih <b id="nama2">${nama}</b> telah menerima aku yang jelek miskin ini menjadi kekasihmu.`);
             allButton.remove();
-        }
-
-        function getRandomInt(min, max) {
-            return Math.floor(Math.random() * (max - min + 1)) + min;
         }
 
         /* Dark Mode */
@@ -112,40 +111,72 @@
                 $("#nama").text(ucwords(jeneng));
             });
 
-            const pindahButton = $("#pindah");
+            const pindahEl = document.getElementById("pindah");
+            const terimaEl = document.getElementById("terima");
+            const RADIUS = 90;          // jarak jari/kursor (px) biar tombol kabur
+            let px = -9999, py = -9999;
 
-            function isMobile() {
-                return window.innerWidth <= 768;
+            function kabur() {
+                const w = pindahEl.offsetWidth;
+                const h = pindahEl.offsetHeight;
+                const maxX = Math.max(0, window.innerWidth - w);
+                const maxY = Math.max(0, window.innerHeight - h);
+                const m = terimaEl.getBoundingClientRect();
+                const pad = 12;
+
+                for (let i = 0; i < 40; i++) {
+                    const x = Math.random() * maxX;
+                    const y = Math.random() * maxY;
+                    const cx = x + w / 2, cy = y + h / 2;
+
+                    // jangan balik ke deket jari/kursor
+                    if (Math.hypot(cx - px, cy - py) < RADIUS) continue;
+                    // jangan nimpa tombol MAU
+                    if (x + w > m.left - pad && x < m.right + pad &&
+                        y + h > m.top - pad && y < m.bottom + pad) continue;
+
+                    pindahEl.style.left = x + "px";
+                    pindahEl.style.top = y + "px";
+                    return;
+                }
+                pindahEl.style.left = Math.random() * maxX + "px";
+                pindahEl.style.top = Math.random() * maxY + "px";
             }
 
-            if (isMobile()) {
-                $("#ungkapan").html("Buka di browser PC atau Laptop yaa..");
-                allButton.remove();
-            }
+            pindahEl.style.left = "50%";
+            pindahEl.style.top = "50%";
 
-            if (!isMobile()) {
-                pindahButton.mouseover(function () {
-                    let maxX = $(window).width() - pindahButton.width();
-                    let maxY = $(window).height() - pindahButton.height();
+            // satu handler buat mouse, jari, stylus
+            document.addEventListener("pointermove", function (e) {
+                px = e.clientX;
+                py = e.clientY;
+                const r = pindahEl.getBoundingClientRect();
+                const dx = Math.max(r.left - px, 0, px - r.right);
+                const dy = Math.max(r.top - py, 0, py - r.bottom);
+                if (Math.hypot(dx, dy) < RADIUS) kabur();
+            }, { passive: true });
 
-                    let left = getRandomInt(0, maxX);
-                    let top = getRandomInt(0, maxY);
+            // tap langsung di tombol GAMAU -> kabur, jangan sampai ke-klik
+            pindahEl.addEventListener("pointerdown", function (e) {
+                e.preventDefault();
+                px = e.clientX;
+                py = e.clientY;
+                kabur();
+            });
 
-                    pindahButton.css({ left, top });
-                });
-            }
+            pindahEl.addEventListener("click", function (e) {
+                e.preventDefault();
+            });
 
             $(window).on('load', addDarkmodeWidget);
 
-            if(!isMobile()){
-                new Typed('#ungkapan', {
-                    stringsElement: '#typed-strings',
-                    typeSpeed: 30,
-                    onComplete: (self) => {
-                        allButton.show();
-                    },
-                });
-            }
+            new Typed('#ungkapan', {
+                stringsElement: '#typed-strings',
+                typeSpeed: 30,
+                onComplete: (self) => {
+                    allButton.show();
+                },
+            });
         });
     </script>
 </body>
