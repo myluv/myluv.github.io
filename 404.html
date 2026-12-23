@@ -49,7 +49,6 @@
             will-change: transform;
         }
         body {
-            touch-action: none;
             overscroll-behavior: none;
         }
     </style>
@@ -207,17 +206,22 @@
 
                 document.addEventListener("touchmove", function (e) {
                     if (!dragging) return;
-                    e.preventDefault();
                     const t = e.changedTouches[0];
                     gerakKursor(curX + (t.clientX - lastX), curY + (t.clientY - lastY));
                     lastX = t.clientX;
                     lastY = t.clientY;
-                }, { passive: false });
+                }, { passive: true });
+
+                // halaman mulai ke-scroll -> lepas kendali kursor biar scroll jalan normal
+                window.addEventListener("scroll", function () {
+                    dragging = false;
+                }, { passive: true });
 
                 document.addEventListener("touchend", function () {
+                    const wasDragging = dragging;
                     dragging = false;
                     // angkat jari di atas tombol MAU = klik
-                    if (terimaEl.isConnected && inRect(terimaEl.getBoundingClientRect(), curX, curY)) {
+                    if (wasDragging && terimaEl.isConnected && inRect(terimaEl.getBoundingClientRect(), curX, curY)) {
                         accept();
                     }
                 }, { passive: true });
