@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>I Love You</title>
 
     <!-- Standard SEO Meta Tags -->
@@ -51,6 +51,9 @@
             overflow: hidden;
             overscroll-behavior: none;
             -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;          /* matiin double-tap zoom */
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
         }
         body {
             display: flex;
@@ -403,6 +406,14 @@ Kamu mau nggak jadi pacarku?</p>
         }
 
         document.addEventListener("DOMContentLoaded", function () {
+            // iOS Safari: cegah pinch-zoom & double-tap zoom (ngezoom sendiri pas main)
+            ["gesturestart", "gesturechange", "gestureend"].forEach(function (t) {
+                document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false });
+            });
+            document.addEventListener("dblclick", function (e) { e.preventDefault(); }, { passive: false });
+            document.addEventListener("touchmove", function (e) {
+                if (e.touches.length > 1) e.preventDefault();   // pinch dua jari
+            }, { passive: false });
             const pindahEl = document.getElementById("pindah");
             const terimaEl = document.getElementById("terima");
             const reticleEl = document.getElementById("reticle");
