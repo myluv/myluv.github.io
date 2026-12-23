@@ -31,9 +31,11 @@
 
     <style>
         :root {
-            --bg: #0d0d12;
-            --panel: #15151f;
-            --ink: #f4f4f0;
+            --bg: #101014;
+            --shell-a: #2e2e33;
+            --shell-b: #1b1b1f;
+            --screen: #0a0a12;
+            --ink: #e6ecf7;
             --green: #00e436;
             --red: #ff004d;
             --yellow: #ffec27;
@@ -46,171 +48,293 @@
             background: var(--bg);
             color: var(--ink);
             font-family: "Press Start 2P", ui-monospace, monospace;
+            overflow: hidden;
+            overscroll-behavior: none;
+            -webkit-tap-highlight-color: transparent;
         }
         body {
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 16px;
-            text-align: center;
-            overflow: hidden;
-            overscroll-behavior: none;
-            background-image: radial-gradient(circle at 50% 0%, #1c1c2b 0%, var(--bg) 60%);
+            padding: 12px;
+            cursor: none;
+            user-select: none;
+            -webkit-user-select: none;
+            background-image: radial-gradient(circle at 50% -10%, #1e1e28 0%, var(--bg) 65%);
         }
-        /* CRT scanlines */
-        body::after {
+
+        /* ---------- console shell ---------- */
+        .console {
+            width: min(430px, 100%);
+            max-height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 14px 16px 8px;
+            border-radius: 26px;
+            background: linear-gradient(160deg, var(--shell-a), var(--shell-b) 72%);
+            box-shadow:
+                0 16px 36px rgba(0, 0, 0, .55),
+                inset 0 1px 0 rgba(255, 255, 255, .07),
+                inset 0 -1px 0 rgba(0, 0, 0, .6);
+        }
+        .brand {
+            font-size: 7px;
+            letter-spacing: 3px;
+            color: #56565e;
+            text-align: right;
+            padding-right: 4px;
+        }
+
+        /* ---------- screen ---------- */
+        .screen {
+            position: relative;
+            border-radius: 8px;
+            border: 6px solid #0f0f14;
+            background: var(--screen);
+            box-shadow: inset 0 0 0 2px #000, 0 0 0 1px #3a3a42, inset 0 0 30px rgba(41, 173, 255, .06);
+            height: clamp(190px, 30vh, 260px);
+            flex: 0 0 auto;
+            overflow: hidden;
+            background-image:
+                radial-gradient(circle at 82% 18%, #f2efcf 0 12px, rgba(242, 239, 207, .14) 13px, transparent 28px),
+                radial-gradient(circle at 12% 24%, #fff 0 1px, transparent 1.6px),
+                radial-gradient(circle at 28% 14%, #fff 0 1px, transparent 1.6px),
+                radial-gradient(circle at 47% 28%, #b9c8ff 0 1px, transparent 1.6px),
+                radial-gradient(circle at 64% 9%, #fff 0 1px, transparent 1.6px),
+                radial-gradient(circle at 92% 46%, #fff 0 1px, transparent 1.6px),
+                radial-gradient(circle at 20% 58%, #fff 0 1px, transparent 1.6px),
+                linear-gradient(#151d34, #090910 72%);
+        }
+        .screen::after {           /* scanlines */
             content: "";
-            position: fixed;
+            position: absolute;
             inset: 0;
             pointer-events: none;
-            z-index: 99;
+            z-index: 4;
             background: repeating-linear-gradient(
                 0deg,
-                rgba(0, 0, 0, .22) 0px,
-                rgba(0, 0, 0, .22) 1px,
+                rgba(0, 0, 0, .26) 0px,
+                rgba(0, 0, 0, .26) 1px,
                 transparent 1px,
                 transparent 3px
             );
         }
-
-        .frame {
-            width: min(520px, 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 14px;
-        }
         .hud {
-            width: 100%;
+            position: absolute;
+            top: 7px;
+            left: 10px;
+            right: 10px;
             display: flex;
             justify-content: space-between;
+            font-size: 7px;
+            color: var(--yellow);
+            z-index: 3;
+            pointer-events: none;
+        }
+        .hearts { color: var(--red); letter-spacing: 2px; }
+
+        .screen-body {
+            position: relative;
+            height: 100%;
+            padding: 26px 12px 62px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            touch-action: pan-y;
+            scrollbar-width: none;
+        }
+        .screen-body::-webkit-scrollbar { display: none; }
+        .screen-body h1 {
             font-size: 8px;
+            margin: 0 0 10px;
             color: var(--yellow);
-            letter-spacing: 1px;
+            line-height: 1.9;
         }
-        .dialog {
-            width: 100%;
-            background: var(--panel);
-            border: 3px solid var(--yellow);
-            box-shadow: 0 6px 0 #000, inset 0 0 0 2px #0d0d12;
-            padding: 18px 16px;
-            text-align: left;
-        }
-        .dialog h1 {
-            font-size: 12px;
-            margin: 0 0 12px;
-            color: var(--yellow);
-            line-height: 1.6;
-        }
-        .dialog h1 b { color: var(--ink); }
-        .dialog p {
-            font-size: 9px;
-            line-height: 2.1;
+        .screen-body h1 b { color: #fff; }
+        .screen-body p {
+            font-size: 7px;
+            line-height: 2.05;
             margin: 0;
             color: var(--ink);
-            min-height: 3em;
             white-space: pre-wrap;
         }
 
+        /* ---------- answer buttons ---------- */
         #buttons {
-            position: relative;
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 14px;
             display: flex;
-            gap: 14px;
             justify-content: center;
-            width: 100%;
-            min-height: 56px;
+            z-index: 5;
         }
         #buttons[hidden] { display: none; }
 
         button {
             font-family: inherit;
-            font-size: 10px;
-            padding: 14px 18px;
-            border: 3px solid #0d0d12;
-            border-radius: 0;
-            cursor: pointer;
-            color: #0d0d12;
+            font-size: 8px;
             letter-spacing: 1px;
-            box-shadow: 4px 4px 0 #000;
-            transition: transform .06s, box-shadow .06s;
+            cursor: none;
+            border: 2px solid #000;
+            border-radius: 0;
+            box-shadow: 3px 3px 0 #000;
         }
-        button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
-        button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-        #terima { background: var(--green); }
+        button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+        #terima {
+            background: var(--green);
+            color: #041a06;
+            padding: 11px 14px;
+        }
+        #terima:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
         #pindah {
             position: fixed;
-            z-index: 5;
+            z-index: 30;
             background: var(--red);
-            color: var(--ink);
+            color: #fff;
+            padding: 11px 14px;
             transition: left .1s steps(3), top .1s steps(3);
         }
 
-        /* virtual trackpad (HP) */
-        #pad {
-            width: 100%;
-            max-width: 420px;
-            height: 128px;
-            border: 3px dashed rgba(255, 236, 39, .45);
-            background:
-                repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 14px),
-                repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 14px);
+        /* ---------- controls ---------- */
+        .controls {
             display: flex;
             align-items: center;
-            justify-content: center;
-            font-size: 8px;
-            line-height: 1.9;
-            color: rgba(255, 236, 39, .8);
-            letter-spacing: 2px;
-            touch-action: none;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-tap-highlight-color: transparent;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 2px 6px 0;
         }
-        #pad[hidden] { display: none; }
+        .dpad {
+            display: grid;
+            grid-template-columns: repeat(3, 30px);
+            grid-template-rows: repeat(3, 30px);
+            flex: 0 0 auto;
+        }
+        .dpad button {
+            background: #33333a;
+            border-color: #0f0f14;
+            color: #8b8b95;
+            font-size: 7px;
+            padding: 0;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+            touch-action: manipulation;
+        }
+        .dpad button:active { background: #4a4a54; }
+        #dpadUp    { grid-area: 1 / 2; border-radius: 3px 3px 0 0; }
+        #dpadLeft  { grid-area: 2 / 1; border-radius: 3px 0 0 3px; }
+        #dpadRight { grid-area: 2 / 3; border-radius: 0 3px 3px 0; }
+        #dpadDown  { grid-area: 3 / 2; border-radius: 0 0 3px 3px; }
+        .dpad .hub {
+            grid-area: 2 / 2;
+            background: #2b2b31;
+            border-top: 1px solid #0f0f14;
+            border-bottom: 1px solid #0f0f14;
+        }
 
-        #kursor {
+        .grille {
+            display: grid;
+            grid-template-columns: repeat(5, 4px);
+            grid-template-rows: repeat(3, 4px);
+            gap: 4px;
+            opacity: .6;
+        }
+        .grille i { background: #0d0d11; border-radius: 50%; }
+
+        .ab {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 0 0 auto;
+            padding-bottom: 12px;
+        }
+        .ab button {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            padding: 0;
+            font-size: 8px;
+            touch-action: manipulation;
+        }
+        #btnB {
+            background: radial-gradient(circle at 35% 30%, #4d4d55, #2c2c33);
+            color: #a8a8b3;
+            border-color: #111116;
+            box-shadow: 0 3px 0 #111116;
+            transform: translateY(10px);
+        }
+        #btnA {
+            background: radial-gradient(circle at 35% 30%, #ffab5c, #e8681c);
+            color: #3d1600;
+            border-color: #7a3510;
+            box-shadow: 0 3px 0 #7a3510;
+        }
+        .ab button:active { transform: translateY(3px); box-shadow: none; }
+        #btnB:active { transform: translateY(13px); }
+
+        .meta {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+        }
+        .meta button {
+            font-size: 6px;
+            letter-spacing: 1px;
+            padding: 6px 12px;
+            border-radius: 14px;
+            background: #2c2c31;
+            color: #8b8b95;
+            border-color: #111116;
+            box-shadow: 0 2px 0 #111116;
+            touch-action: manipulation;
+        }
+        .meta button:active { transform: translateY(2px); box-shadow: none; }
+
+        /* ---------- reticle ---------- */
+        #reticle {
             position: fixed;
             left: 0;
             top: 0;
-            width: 20px;
-            height: 20px;
-            margin: -10px 0 0 -10px;
-            border: 3px solid var(--yellow);
+            width: 18px;
+            height: 18px;
+            margin: -9px 0 0 -9px;
+            border: 2px solid var(--yellow);
             z-index: 90;
             pointer-events: none;
             display: none;
             will-change: transform;
         }
-        #kursor::before, #kursor::after {
+        #reticle::before, #reticle::after {
             content: "";
             position: absolute;
             background: var(--yellow);
         }
-        #kursor::before { left: 50%; top: -6px; width: 2px; height: 26px; margin-left: -1px; }
-        #kursor::after { top: 50%; left: -6px; height: 2px; width: 26px; margin-top: -1px; }
+        #reticle::before { left: 50%; top: -6px; width: 2px; height: 26px; margin-left: -1px; }
+        #reticle::after { top: 50%; left: -6px; height: 2px; width: 26px; margin-top: -1px; }
 
-        @media (max-width: 400px) {
-            .dialog h1 { font-size: 10px; }
-            .dialog p { font-size: 8px; }
-            #pad { height: 110px; }
+        @media (max-height: 700px) {
+            .console { gap: 9px; padding: 11px 14px 6px; }
+            .screen { height: clamp(160px, 26vh, 220px); }
+            .dpad { grid-template-columns: repeat(3, 26px); grid-template-rows: repeat(3, 26px); }
+            .ab button { width: 40px; height: 40px; }
+            .screen-body p { font-size: 6px; }
+            .screen-body { padding: 24px 10px 58px; }
         }
     </style>
 </head>
 <body>
-    <div id="kursor"></div>
+    <div id="reticle"></div>
 
-    <div class="frame">
-        <div class="hud">
-            <span>PLAYER 1</span>
-            <span>STAGE 1</span>
-            <span>&hearts; &hearts; &hearts;</span>
-        </div>
-
-        <div class="dialog">
-            <h1>Hi, <b id="nama"></b></h1>
-            <p id="ungkapan"></p>
-            <div id="typed-strings" hidden>
-                <p>Bahagia itu bila kamu dan aku telah menjadi kita.
+    <div class="console">
+        <div class="screen">
+            <div class="hud">
+                <span class="hearts">&hearts; &hearts; &hearts;</span>
+                <span>&times;07</span>
+            </div>
+            <div class="screen-body" id="screenBody">
+                <h1>Hi, <b id="nama"></b></h1>
+                <p id="ungkapan"></p>
+                <div id="typed-strings" hidden>
+                    <p>Bahagia itu bila kamu dan aku telah menjadi kita.
 Menjadi teman memang menyenangkan. Akan lebih mengesankan jika kamu menjadi di hati.
 
 Tak ragu lagi untuk ungkapkan kepada seseorang yang ada di hati. Yaitu kamu.
@@ -218,19 +342,41 @@ Setelah hari berlalu, aku yakin kamu pilihanku.
 Tak hanya menyenangkan, aku yakin kamu dapat menjadi diandalkan di masa depan.
 
 Kamu mau nggak jadi pacarku?</p>
+                </div>
+            </div>
+            <div id="buttons" hidden>
+                <button id="terima" onclick="accept()">MAU!</button>
+                <button id="pindah">GAMAU!!!</button>
             </div>
         </div>
 
-        <div id="buttons" hidden>
-            <button id="terima" onclick="accept()">MAU!</button>
-            <button id="pindah">GAMAU!!!</button>
+        <div class="controls">
+            <div class="dpad">
+                <button id="dpadUp" aria-label="Atas">&#9650;</button>
+                <button id="dpadLeft" aria-label="Kiri">&#9664;</button>
+                <div class="hub"></div>
+                <button id="dpadRight" aria-label="Kanan">&#9654;</button>
+                <button id="dpadDown" aria-label="Bawah">&#9660;</button>
+            </div>
+
+            <div class="grille" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i>
+            </div>
+
+            <div class="ab">
+                <button id="btnB" aria-label="Tombol B">B</button>
+                <button id="btnA" aria-label="Tombol A">A</button>
+            </div>
         </div>
 
-        <div id="pad" hidden>TRACKPAD<br>GESER = KURSOR &middot; TAP = KLIK</div>
+        <div class="meta">
+            <button id="btnSelect" aria-label="Select">select</button>
+            <button id="btnStart" aria-label="Start">start</button>
+        </div>
 
-        <noscript>
-            <p style="color:var(--red);font-size:8px">Nyalain dong javascript nya!</p>
-        </noscript>
+        <div class="brand">tasto</div>
     </div>
 
     <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
@@ -250,22 +396,25 @@ Kamu mau nggak jadi pacarku?</p>
             document.getElementById("ungkapan").innerHTML =
                 "Terima kasih <b>" + namaEl.textContent + "</b> telah menerima aku yang jelek miskin ini menjadi kekasihmu.";
             const btns = document.getElementById("buttons");
-            const pad = document.getElementById("pad");
             if (btns) btns.remove();
-            if (pad) pad.remove();
-            const k = document.getElementById("kursor");
-            if (k) k.remove();
+            const r = document.getElementById("reticle");
+            if (r) r.remove();
+            document.body.style.cursor = "default";
+            const ab = document.querySelectorAll("button");
+            ab.forEach(function (b) { b.style.cursor = "pointer"; });
         }
 
         document.addEventListener("DOMContentLoaded", function () {
             const pindahEl = document.getElementById("pindah");
             const terimaEl = document.getElementById("terima");
-            const kursorEl = document.getElementById("kursor");
-            const padEl = document.getElementById("pad");
+            const reticleEl = document.getElementById("reticle");
             const buttonsEl = document.getElementById("buttons");
-            const RADIUS = 90;          // jarak kursor (px) biar tombol kabur
+            const RADIUS = 90;
             const isTouch = window.matchMedia("(hover: none)").matches || "ontouchstart" in window;
             let px = -9999, py = -9999;
+            let curX = window.innerWidth / 2, curY = window.innerHeight / 2;
+            let typingDone = false;
+            let typer = null;
 
             document.title = "Hi, " + ucwords(jeneng);
             document.getElementById("nama").textContent = ucwords(jeneng);
@@ -291,9 +440,7 @@ Kamu mau nggak jadi pacarku?</p>
                     const x = Math.random() * maxX;
                     const y = Math.random() * maxY;
                     const cx = x + w / 2, cy = y + h / 2;
-                    // jangan balik ke deket kursor
                     if (Math.hypot(cx - px, cy - py) < RADIUS) continue;
-                    // jangan nimpa tombol MAU
                     if (x + w > m.left - pad && x < m.right + pad &&
                         y + h > m.top - pad && y < m.bottom + pad) continue;
                     pindahEl.style.left = x + "px";
@@ -304,84 +451,112 @@ Kamu mau nggak jadi pacarku?</p>
                 pindahEl.style.top = Math.random() * maxY + "px";
             }
 
-            pindahEl.style.left = "50%";
-            pindahEl.style.top = "50%";
+            function gerakReticle(x, y) {
+                curX = Math.min(Math.max(0, x), window.innerWidth);
+                curY = Math.min(Math.max(0, y), window.innerHeight);
+                reticleEl.style.transform = "translate(" + curX + "px," + curY + "px)";
+                px = curX;
+                py = curY;
+                if (pindahEl.isConnected && distToButton(px, py) < RADIUS) kabur();
+            }
 
-            // posisi awal: di kanan tombol MAU (baru muncul setelah ngetik selesai)
             function taruhAwal() {
                 const m = terimaEl.getBoundingClientRect();
                 const w = pindahEl.offsetWidth, h = pindahEl.offsetHeight;
-                pindahEl.style.left = Math.min(m.right + 16, window.innerWidth - w) + "px";
-                pindahEl.style.top  = Math.min(m.top, window.innerHeight - h) + "px";
-                px = -9999; py = -9999;   // jangan sampai langsung kabur
+                pindahEl.style.left = Math.min(m.right + 12, window.innerWidth - w - 4) + "px";
+                pindahEl.style.top  = Math.min(m.top, window.innerHeight - h - 4) + "px";
+                px = -9999; py = -9999;
+            }
+
+            // reticle: HP selalu tampil (di kontrol D-pad), PC cuma pengganti cursor
+            if (isTouch) {
+                reticleEl.style.display = "block";
+                gerakReticle(curX, curY);
+            } else {
+                reticleEl.style.display = "block";
+                gerakReticle(curX, curY);
+                document.addEventListener("pointermove", function (e) {
+                    if (e.pointerType === "touch") return;
+                    gerakReticle(e.clientX, e.clientY);
+                }, { passive: true });
             }
 
             // GAMAU gak boleh pernah kena klik
             pindahEl.addEventListener("click", function (e) { e.preventDefault(); });
-            // jari nyentuh GAMAU langsung (lewat trackpad pun) -> kabur
             pindahEl.addEventListener("touchstart", function (e) {
                 const t = e.touches[0];
                 px = t.clientX; py = t.clientY;
                 kabur();
             }, { passive: true });
 
-            if (isTouch) {
-                // ---- HP: trackpad virtual ----
-                padEl.hidden = false;
-                kursorEl.style.display = "block";
+            /* ---------- D-pad: gerakin reticle ---------- */
+            const STEP = 30;
+            function nudge(dx, dy) { gerakReticle(curX + dx, curY + dy); }
 
-                let curX = window.innerWidth / 2;
-                let curY = window.innerHeight / 2;
-                let lastX = 0, lastY = 0, moved = false, downT = 0;
-                const GAIN = 1.6;   // kecepatan kursor per gerak jari
+            const dpadMap = {
+                dpadUp:    [0, -1],
+                dpadDown:  [0, 1],
+                dpadLeft:  [-1, 0],
+                dpadRight: [1, 0]
+            };
+            Object.keys(dpadMap).forEach(function (id) {
+                const el = document.getElementById(id);
+                const d = dpadMap[id];
+                let timer = null, delay = null;
 
-                function gerakKursor(x, y) {
-                    curX = Math.min(Math.max(0, x), window.innerWidth);
-                    curY = Math.min(Math.max(0, y), window.innerHeight);
-                    kursorEl.style.transform = `translate(${curX}px,${curY}px)`;
-                    px = curX; py = curY;
-                    if (pindahEl.isConnected && distToButton(px, py) < RADIUS) kabur();
+                function startHold(e) {
+                    e.preventDefault();
+                    nudge(d[0] * STEP, d[1] * STEP);
+                    delay = setTimeout(function () {
+                        timer = setInterval(function () { nudge(d[0] * STEP, d[1] * STEP); }, 70);
+                    }, 320);
                 }
-                gerakKursor(curX, curY);
+                function stopHold() {
+                    clearTimeout(delay);
+                    clearInterval(timer);
+                    timer = delay = null;
+                }
+                el.addEventListener("pointerdown", startHold);
+                el.addEventListener("pointerup", stopHold);
+                el.addEventListener("pointerleave", stopHold);
+                el.addEventListener("pointercancel", stopHold);
+                el.addEventListener("click", function (e) { e.preventDefault(); });
+            });
 
-                padEl.addEventListener("touchstart", function (e) {
-                    const t = e.changedTouches[0];
-                    lastX = t.clientX; lastY = t.clientY;
-                    moved = false; downT = Date.now();
-                    e.preventDefault();
-                }, { passive: false });
+            /* ---------- A: konfirmasi (pilih MAU) ---------- */
+            document.getElementById("btnA").addEventListener("click", function () {
+                if (terimaEl.isConnected) accept();
+            });
 
-                padEl.addEventListener("touchmove", function (e) {
-                    const t = e.changedTouches[0];
-                    const dx = t.clientX - lastX, dy = t.clientY - lastY;
-                    if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
-                    lastX = t.clientX; lastY = t.clientY;
-                    gerakKursor(curX + dx * GAIN, curY + dy * GAIN);
-                    e.preventDefault();
-                }, { passive: false });
+            /* ---------- B: usir GAMAU ---------- */
+            document.getElementById("btnB").addEventListener("click", function () {
+                if (!pindahEl.isConnected) return;
+                px = curX; py = curY;
+                kabur();
+            });
 
-                padEl.addEventListener("touchend", function () {
-                    // tap di trackpad (tanpa geser) = klik di posisi kursor
-                    if (!moved && Date.now() - downT < 400 &&
-                        terimaEl.isConnected &&
-                        inRect(terimaEl.getBoundingClientRect(), curX, curY)) {
-                        accept();
-                    }
-                }, { passive: true });
-            } else {
-                // ---- PC: kursor native ----
-                document.addEventListener("pointermove", function (e) {
-                    if (!pindahEl.isConnected) return;
-                    px = e.clientX; py = e.clientY;
-                    if (distToButton(px, py) < RADIUS) kabur();
-                }, { passive: true });
-            }
+            /* ---------- select: reticle balik ke tengah ---------- */
+            document.getElementById("btnSelect").addEventListener("click", function () {
+                gerakReticle(window.innerWidth / 2, window.innerHeight / 2);
+            });
 
-            new Typed('#ungkapan', {
+            /* ---------- start: skip ngetik ---------- */
+            document.getElementById("btnStart").addEventListener("click", function () {
+                if (typingDone) return;
+                const fullText = document.querySelector("#typed-strings p").textContent.replace(/^\s+/, "");
+                if (typer) typer.destroy();
+                document.getElementById("ungkapan").textContent = fullText;
+                typingDone = true;
+                buttonsEl.hidden = false;
+                taruhAwal();
+            });
+
+            typer = new Typed('#ungkapan', {
                 stringsElement: '#typed-strings',
                 typeSpeed: 22,
                 cursorChar: "_",
                 onComplete: function () {
+                    typingDone = true;
                     buttonsEl.hidden = false;
                     taruhAwal();
                 }
