@@ -33,9 +33,29 @@
             touch-action: manipulation;
             transition: left .12s ease-out, top .12s ease-out;
         }
+        #kursor {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 22px;
+            height: 22px;
+            margin: -11px 0 0 -11px;
+            border: 2px solid #111;
+            background: rgba(255,255,255,.55);
+            border-radius: 50%;
+            z-index: 50;
+            pointer-events: none;
+            display: none;
+            will-change: transform;
+        }
+        body {
+            touch-action: none;
+            overscroll-behavior: none;
+        }
     </style>
 </head>
 <body class="bg-gray-100 flex items-center justify-center h-screen">
+    <div id="kursor"></div>
 
     <div class="flex flex-col items-center">
         <div id="typed-strings" hidden>
@@ -113,16 +133,21 @@
 
             const pindahEl = document.getElementById("pindah");
             const terimaEl = document.getElementById("terima");
-            const RADIUS = 90;          // jarak jari/kursor (px) biar tombol kabur
-            const RADIUS_TOUCH = 130;   // jari ga ada hover, jd radius lebih lebar pas touch
-            function radiusOf(e) { return e && e.pointerType === "touch" ? RADIUS_TOUCH : RADIUS; }
+            const kursorEl = document.getElementById("kursor");
+            const RADIUS = 90;          // jarak kursor (px) biar tombol kabur
+            const isTouch = window.matchMedia("(hover: none)").matches || "ontouchstart" in window;
+            let px = -9999, py = -9999;
+
             function distToButton(x, y) {
                 const r = pindahEl.getBoundingClientRect();
                 const dx = Math.max(r.left - x, 0, x - r.right);
                 const dy = Math.max(r.top - y, 0, y - r.bottom);
                 return Math.hypot(dx, dy);
             }
-            let px = -9999, py = -9999;
+
+            function inRect(r, x, y) {
+                return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+            }
 
             function kabur() {
                 const w = pindahEl.offsetWidth;
@@ -137,7 +162,7 @@
                     const y = Math.random() * maxY;
                     const cx = x + w / 2, cy = y + h / 2;
 
-                    // jangan balik ke deket jari/kursor
+                    // jangan balik ke deket kursor
                     if (Math.hypot(cx - px, cy - py) < RADIUS) continue;
                     // jangan nimpa tombol MAU
                     if (x + w > m.left - pad && x < m.right + pad &&
@@ -154,29 +179,70 @@
             pindahEl.style.left = "50%";
             pindahEl.style.top = "50%";
 
-            // satu handler buat mouse, jari, stylus
-            document.addEventListener("pointermove", function (e) {
-                if (!pindahEl.isConnected) return;
-                px = e.clientX;
-                py = e.clientY;
-                if (distToButton(px, py) < radiusOf(e)) kabur();
-            }, { passive: true });
+            // ---- HP: jari jadi "mouse". Geser jari = gerakin kursor, angkat jari = klik ----
+            let curX = window.innerWidth / 2, curY = window.innerHeight / 2;
+            let dragging = false, lastX = 0, lastY = 0;
 
-            // sentuhan/kursor turun di radius dekat GAMAU -> kabur sebelum sempat jadi tap
-            document.addEventListener("pointerdown", function (e) {
-                if (!pindahEl.isConnected) return;
-                px = e.clientX;
-                py = e.clientY;
-                if (distToButton(px, py) < radiusOf(e)) {
+            function gerakKursor(x, y) {
+                curX = Math.min(Math.max(0, x), window.innerWidth);
+                curY = Math.min(Math.max(0, y), window.innerHeight);
+                kursorEl.style.transform = `translate(${curX}px,${curY}px)`;
+                px = curX;
+                py = curY;
+                if (pindahEl.isConnected && distToButton(px, py) < RADIUS) kabur();
+            }
+
+            if (isTouch) {
+                kursorEl.style.display = "block";
+                gerakKursor(curX, curY);
+
+                document.addEventListener("touchstart", function (e) {
+                    const t = e.changedTouches[0];
+                    dragging = true;
+                    lastX = t.clientX;
+                    lastY = t.clientY;
+                    // kursor boleh kelamaan diem di deket tombol -> kabur pas disentuh
+                    if (pindahEl.isConnected && distToButton(curX, curY) < RADIUS) kabur();
+                }, { passive: true });
+
+                document.addEventListener("touchmove", function (e) {
+                    if (!dragging) return;
                     e.preventDefault();
-                    kabur();
-                }
-            }, { capture: true, passive: false });
+                    const t = e.changedTouches[0];
+                    gerakKursor(curX + (t.clientX - lastX), curY + (t.clientY - lastY));
+                    lastX = t.clientX;
+                    lastY = t.clientY;
+                }, { passive: false });
 
-            // tap langsung di tombol GAMAU -> kabur, jangan sampai ke-klik
+                document.addEventListener("touchend", function () {
+                    dragging = false;
+                    // angkat jari di atas tombol MAU = klik
+                    if (terimaEl.isConnected && inRect(terimaEl.getBoundingClientRect(), curX, curY)) {
+                        accept();
+                    }
+                }, { passive: true });
+            } else {
+                // ---- PC: kursor native ----
+                document.addEventListener("pointermove", function (e) {
+                    if (!pindahEl.isConnected) return;
+                    px = e.clientX;
+                    py = e.clientY;
+                    if (distToButton(px, py) < RADIUS) kabur();
+                }, { passive: true });
+            }
+
+            // GAMAU gak boleh pernah kena klik
             pindahEl.addEventListener("click", function (e) {
                 e.preventDefault();
             });
+
+            // jari nyentuh GAMAU langsung (tanpa noda kursor) -> tetap kabur
+            pindahEl.addEventListener("touchstart", function (e) {
+                const t = e.touches[0];
+                px = t.clientX;
+                py = t.clientY;
+                kabur();
+            }, { passive: true });
 
             $(window).on('load', addDarkmodeWidget);
 
