@@ -114,6 +114,14 @@
             const pindahEl = document.getElementById("pindah");
             const terimaEl = document.getElementById("terima");
             const RADIUS = 90;          // jarak jari/kursor (px) biar tombol kabur
+            const RADIUS_TOUCH = 130;   // jari ga ada hover, jd radius lebih lebar pas touch
+            function radiusOf(e) { return e && e.pointerType === "touch" ? RADIUS_TOUCH : RADIUS; }
+            function distToButton(x, y) {
+                const r = pindahEl.getBoundingClientRect();
+                const dx = Math.max(r.left - x, 0, x - r.right);
+                const dy = Math.max(r.top - y, 0, y - r.bottom);
+                return Math.hypot(dx, dy);
+            }
             let px = -9999, py = -9999;
 
             function kabur() {
@@ -148,22 +156,24 @@
 
             // satu handler buat mouse, jari, stylus
             document.addEventListener("pointermove", function (e) {
+                if (!pindahEl.isConnected) return;
                 px = e.clientX;
                 py = e.clientY;
-                const r = pindahEl.getBoundingClientRect();
-                const dx = Math.max(r.left - px, 0, px - r.right);
-                const dy = Math.max(r.top - py, 0, py - r.bottom);
-                if (Math.hypot(dx, dy) < RADIUS) kabur();
+                if (distToButton(px, py) < radiusOf(e)) kabur();
             }, { passive: true });
 
-            // tap langsung di tombol GAMAU -> kabur, jangan sampai ke-klik
-            pindahEl.addEventListener("pointerdown", function (e) {
-                e.preventDefault();
+            // sentuhan/kursor turun di radius dekat GAMAU -> kabur sebelum sempat jadi tap
+            document.addEventListener("pointerdown", function (e) {
+                if (!pindahEl.isConnected) return;
                 px = e.clientX;
                 py = e.clientY;
-                kabur();
-            });
+                if (distToButton(px, py) < radiusOf(e)) {
+                    e.preventDefault();
+                    kabur();
+                }
+            }, { capture: true, passive: false });
 
+            // tap langsung di tombol GAMAU -> kabur, jangan sampai ke-klik
             pindahEl.addEventListener("click", function (e) {
                 e.preventDefault();
             });
