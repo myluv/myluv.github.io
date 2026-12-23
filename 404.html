@@ -420,6 +420,7 @@ Kamu mau nggak jadi pacarku?</p>
             let curX = window.innerWidth / 2, curY = window.innerHeight / 2;
             let typingDone = false;
             let typer = null;
+            let desktopTarget = null;
 
             document.title = "Hi, " + ucwords(jeneng);
             document.getElementById("nama").textContent = ucwords(jeneng);
@@ -478,6 +479,11 @@ Kamu mau nggak jadi pacarku?</p>
                 document.addEventListener("pointermove", function (e) {
                     if (e.pointerType === "touch") return;
                     gerakReticle(e.clientX, e.clientY);
+                    const el = document.elementFromPoint(e.clientX, e.clientY);
+                    const btn = el && el.closest("button");
+                    // tombol kontrol konsol bukan target jawaban
+                    if (btn && (btn.closest(".controls") || btn.closest(".meta"))) return;
+                    desktopTarget = btn && btn.id !== "pindah" ? btn : null;
                 }, { passive: true });
             }
 
@@ -558,14 +564,27 @@ Kamu mau nggak jadi pacarku?</p>
                 else if (k === "ArrowDown") gerakReticle(curX, curY + 24);
                 else if (k === "ArrowLeft") gerakReticle(curX - 24, curY);
                 else if (k === "ArrowRight") gerakReticle(curX + 24, curY);
-                else if (k === "Enter" || k === " ") { if (terimaEl.isConnected) accept(); return; }
+                else if (k === "Enter" || k === " ") { pressA(); return; }
                 else return;
                 e.preventDefault();
             });
 
-            /* ---------- A: konfirmasi (pilih MAU) ---------- */
-            document.getElementById("btnA").addEventListener("click", function () {
-                if (terimaEl.isConnected) accept();
+            /* ---------- A: klik di posisi crosshair ---------- */
+            function pressA() {
+                if (!document.body.classList.contains("is-touch")) {
+                    // desktop: klik tombol yang lagi ditunjuk mouse
+                    if (desktopTarget && desktopTarget.isConnected) desktopTarget.click();
+                    return;
+                }
+                // HP: klik di titik crosshair. GAMAU gak pernah kena: dia kabur duluan.
+                if (terimaEl.isConnected && inRect(terimaEl.getBoundingClientRect(), curX, curY)) {
+                    accept();
+                }
+            }
+
+            document.getElementById("btnA").addEventListener("click", function (e) {
+                e.stopPropagation();
+                pressA();
             });
 
             /* ---------- select: reticle balik ke tengah ---------- */
