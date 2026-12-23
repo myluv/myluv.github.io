@@ -189,6 +189,7 @@
             padding: 11px 14px;
         }
         #terima:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #0f380f; }
+        #pindah[hidden] { display: none; }
         #pindah {
             position: fixed;
             z-index: 30;
@@ -420,6 +421,7 @@ Kamu mau nggak jadi pacarku?</p>
             // iOS Safari clipping: elemen position:fixed di dalam ancestor overflow:hidden bisa ikut kepotong
             // (ketimpa/ilang di balik layar Game Boy) -> pindahin GAMAU ke body biar selalu di lapisan teratas
             document.body.appendChild(pindahEl);
+            pindahEl.hidden = true;   // jangan muncul sebelum teks selesai ngetik
             const terimaEl = document.getElementById("terima");
             const reticleEl = document.getElementById("reticle");
             const buttonsEl = document.getElementById("buttons");
@@ -516,6 +518,7 @@ Kamu mau nggak jadi pacarku?</p>
             }
 
             function taruhAwal() {
+                pindahEl.hidden = false;
                 const m = terimaEl.getBoundingClientRect();
                 const w = pindahEl.offsetWidth, h = pindahEl.offsetHeight;
                 const p = clampPos(m.right + 12, m.top, w, h);
