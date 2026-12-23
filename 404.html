@@ -31,15 +31,15 @@
 
     <style>
         :root {
-            --bg: #101014;
-            --shell-a: #2e2e33;
-            --shell-b: #1b1b1f;
-            --screen: #0a0a12;
-            --ink: #e6ecf7;
-            --green: #00e436;
-            --red: #ff004d;
-            --yellow: #ffec27;
-            --blue: #29adff;
+            --bg: #e9e5da;
+            --shell-a: #d6d2c7;
+            --shell-b: #b7b3a6;
+            --screen: #9bbc0f;
+            --ink: #0f380f;
+            --green: #1b4a1b;
+            --red: #a01f4d;
+            --yellow: #306230;
+            --blue: #306230;
         }
         * { box-sizing: border-box; }
         html, body {
@@ -60,7 +60,7 @@
             cursor: none;
             user-select: none;
             -webkit-user-select: none;
-            background-image: radial-gradient(circle at 50% -10%, #1e1e28 0%, var(--bg) 65%);
+            background-image: radial-gradient(circle at 50% -10%, #f6f3ec 0%, var(--bg) 65%);
         }
 
         /* ---------- console shell ---------- */
@@ -71,12 +71,12 @@
             flex-direction: column;
             gap: 12px;
             padding: 14px 16px 12px;
-            border-radius: 26px;
-            background: linear-gradient(160deg, var(--shell-a), var(--shell-b) 72%);
+            border-radius: 26px 26px 34px 26px;
+            background: linear-gradient(160deg, var(--shell-a), var(--shell-b) 80%);
             box-shadow:
-                0 16px 36px rgba(0, 0, 0, .55),
-                inset 0 1px 0 rgba(255, 255, 255, .07),
-                inset 0 -1px 0 rgba(0, 0, 0, .6);
+                0 16px 36px rgba(70, 60, 40, .3),
+                inset 0 1px 0 rgba(255, 255, 255, .6),
+                inset 0 -2px 0 rgba(120, 110, 90, .5);
         }
         .brand {
             font-size: 7px;
@@ -89,26 +89,19 @@
         /* ---------- screen ---------- */
         .screen {
             position: relative;
-            border-radius: 8px;
-            border: 6px solid #0f0f14;
+            border-radius: 10px;
+            border: 6px solid #4a5a3a;
             background: var(--screen);
-            box-shadow: inset 0 0 0 2px #000, 0 0 0 1px #3a3a42, inset 0 0 30px rgba(41, 173, 255, .06);
+            box-shadow: inset 0 0 0 2px #5c6e46, inset 0 0 26px rgba(60, 90, 30, .35);
             height: clamp(230px, 38vh, 330px);
             flex: 0 0 auto;
             display: flex;
             flex-direction: column;
             overflow: hidden;
             background-image:
-                radial-gradient(circle at 82% 18%, #f2efcf 0 12px, rgba(242, 239, 207, .14) 13px, transparent 28px),
-                radial-gradient(circle at 12% 24%, #fff 0 1px, transparent 1.6px),
-                radial-gradient(circle at 28% 14%, #fff 0 1px, transparent 1.6px),
-                radial-gradient(circle at 47% 28%, #b9c8ff 0 1px, transparent 1.6px),
-                radial-gradient(circle at 64% 9%, #fff 0 1px, transparent 1.6px),
-                radial-gradient(circle at 92% 46%, #fff 0 1px, transparent 1.6px),
-                radial-gradient(circle at 20% 58%, #fff 0 1px, transparent 1.6px),
-                linear-gradient(#151d34, #090910 72%);
+                linear-gradient(#b2cd4a, #9bbc0f 72%);
         }
-        .screen::after {           /* scanlines */
+        .screen::after {           /* scanlines tipis, gak ganggu teks */
             content: "";
             position: absolute;
             inset: 0;
@@ -116,8 +109,8 @@
             z-index: 4;
             background: repeating-linear-gradient(
                 0deg,
-                rgba(0, 0, 0, .26) 0px,
-                rgba(0, 0, 0, .26) 1px,
+                rgba(15, 56, 15, .07) 0px,
+                rgba(15, 56, 15, .07) 1px,
                 transparent 1px,
                 transparent 3px
             );
@@ -130,7 +123,7 @@
             display: flex;
             justify-content: space-between;
             font-size: 7px;
-            color: var(--yellow);
+            color: var(--green);
             z-index: 3;
             pointer-events: none;
         }
@@ -150,10 +143,10 @@
         .screen-body h1 {
             font-size: 8px;
             margin: 0 0 10px;
-            color: var(--yellow);
+            color: var(--green);
             line-height: 1.9;
         }
-        .screen-body h1 b { color: #fff; }
+        .screen-body h1 b { color: var(--ink); }
         .screen-body p {
             font-size: 7px;
             line-height: 2.05;
@@ -182,22 +175,22 @@
             font-size: 8px;
             letter-spacing: 1px;
             cursor: none;
-            border: 2px solid #000;
+            border: 2px solid #0f380f;
             border-radius: 0;
-            box-shadow: 3px 3px 0 #000;
+            box-shadow: 3px 3px 0 #0f380f;
         }
-        button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+        button:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
         #terima {
-            background: var(--green);
-            color: #041a06;
+            background: #306230;
+            color: #d7e894;
             padding: 11px 14px;
         }
-        #terima:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
+        #terima:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #0f380f; }
         #pindah {
             position: fixed;
             z-index: 30;
             background: var(--red);
-            color: #fff;
+            color: #f3e7c9;
             padding: 11px 14px;
             transition: left .1s steps(3), top .1s steps(3);
         }
@@ -216,9 +209,9 @@
             height: 84px;
             flex: 0 0 auto;
             border-radius: 50%;
-            background: radial-gradient(circle at 50% 40%, #3a3a42, #1e1e23 78%);
-            border: 2px solid #0f0f14;
-            box-shadow: inset 0 2px 6px rgba(0, 0, 0, .6), inset 0 -1px 0 rgba(255, 255, 255, .05);
+            background: radial-gradient(circle at 50% 40%, #6d6a5e, #3f3d35 78%);
+            border: 2px solid #2c2b25;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, .45), inset 0 -1px 0 rgba(255, 255, 255, .1);
             touch-action: none;
             display: flex;
             align-items: center;
@@ -229,15 +222,15 @@
             position: absolute;
             inset: 12px;
             border-radius: 50%;
-            border: 1px dashed rgba(255, 255, 255, .07);
+            border: 1px dashed rgba(255, 255, 255, .18);
         }
         #knob {
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            background: radial-gradient(circle at 38% 32%, #56565f, #2a2a30 75%);
-            border: 2px solid #101015;
-            box-shadow: 0 3px 6px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .12);
+            background: radial-gradient(circle at 38% 32%, #8b887b, #4a4840 75%);
+            border: 2px solid #2f2e28;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .25);
             will-change: transform;
         }
 
@@ -246,9 +239,9 @@
             grid-template-columns: repeat(5, 4px);
             grid-template-rows: repeat(3, 4px);
             gap: 4px;
-            opacity: .6;
+            opacity: .55;
         }
-        .grille i { background: #0d0d11; border-radius: 50%; }
+        .grille i { background: #6a675c; border-radius: 50%; }
 
         .ab {
             display: flex;
@@ -273,10 +266,10 @@
             transform: translateY(10px);
         }
         #btnA {
-            background: radial-gradient(circle at 35% 30%, #ffab5c, #e8681c);
-            color: #3d1600;
-            border-color: #7a3510;
-            box-shadow: 0 3px 0 #7a3510;
+            background: radial-gradient(circle at 35% 30%, #c2527d, #a01f4d);
+            color: #f7e6d2;
+            border-color: #6d1333;
+            box-shadow: 0 3px 0 #6d1333;
         }
         .ab button:active { transform: translateY(3px); box-shadow: none; }
         #btnB:active { transform: translateY(13px); }
@@ -291,10 +284,10 @@
             letter-spacing: 1px;
             padding: 6px 12px;
             border-radius: 14px;
-            background: #2c2c31;
-            color: #8b8b95;
-            border-color: #111116;
-            box-shadow: 0 2px 0 #111116;
+            background: #8a8778;
+            color: #f2efe6;
+            border-color: #55534a;
+            box-shadow: 0 2px 0 #55534a;
             touch-action: manipulation;
         }
         .meta button:active { transform: translateY(2px); box-shadow: none; }
