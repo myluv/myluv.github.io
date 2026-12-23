@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>I Love You</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
 
     <!-- Standard SEO Meta Tags -->
     <meta name="description" content="Bukalah...">
@@ -26,71 +25,219 @@
 
     <link rel="icon" type="image/x-icon" href="https://telegra.ph/file/4d32577909b2216a1fb02.png">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
     <style>
+        :root {
+            --bg: #0d0d12;
+            --panel: #15151f;
+            --ink: #f4f4f0;
+            --green: #00e436;
+            --red: #ff004d;
+            --yellow: #ffec27;
+            --blue: #29adff;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            height: 100%;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: "Press Start 2P", ui-monospace, monospace;
+        }
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            text-align: center;
+            overflow: hidden;
+            overscroll-behavior: none;
+            background-image: radial-gradient(circle at 50% 0%, #1c1c2b 0%, var(--bg) 60%);
+        }
+        /* CRT scanlines */
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 99;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, .22) 0px,
+                rgba(0, 0, 0, .22) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+        }
+
+        .frame {
+            width: min(520px, 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+        .hud {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            font-size: 8px;
+            color: var(--yellow);
+            letter-spacing: 1px;
+        }
+        .dialog {
+            width: 100%;
+            background: var(--panel);
+            border: 3px solid var(--yellow);
+            box-shadow: 0 6px 0 #000, inset 0 0 0 2px #0d0d12;
+            padding: 18px 16px;
+            text-align: left;
+        }
+        .dialog h1 {
+            font-size: 12px;
+            margin: 0 0 12px;
+            color: var(--yellow);
+            line-height: 1.6;
+        }
+        .dialog h1 b { color: var(--ink); }
+        .dialog p {
+            font-size: 9px;
+            line-height: 2.1;
+            margin: 0;
+            color: var(--ink);
+            min-height: 3em;
+            white-space: pre-wrap;
+        }
+
+        #buttons {
+            position: relative;
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            width: 100%;
+            min-height: 56px;
+        }
+        #buttons[hidden] { display: none; }
+
+        button {
+            font-family: inherit;
+            font-size: 10px;
+            padding: 14px 18px;
+            border: 3px solid #0d0d12;
+            border-radius: 0;
+            cursor: pointer;
+            color: #0d0d12;
+            letter-spacing: 1px;
+            box-shadow: 4px 4px 0 #000;
+            transition: transform .06s, box-shadow .06s;
+        }
+        button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
+        button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+        #terima { background: var(--green); }
         #pindah {
             position: fixed;
-            z-index: 1;
-            touch-action: manipulation;
-            transition: left .12s ease-out, top .12s ease-out;
+            z-index: 5;
+            background: var(--red);
+            color: var(--ink);
+            transition: left .1s steps(3), top .1s steps(3);
         }
+
+        /* virtual trackpad (HP) */
+        #pad {
+            width: 100%;
+            max-width: 420px;
+            height: 128px;
+            border: 3px dashed rgba(255, 236, 39, .45);
+            background:
+                repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 14px),
+                repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 14px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            line-height: 1.9;
+            color: rgba(255, 236, 39, .8);
+            letter-spacing: 2px;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #pad[hidden] { display: none; }
+
         #kursor {
             position: fixed;
             left: 0;
             top: 0;
-            width: 22px;
-            height: 22px;
-            margin: -11px 0 0 -11px;
-            border: 2px solid #111;
-            background: rgba(255,255,255,.55);
-            border-radius: 50%;
-            z-index: 50;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 3px solid var(--yellow);
+            z-index: 90;
             pointer-events: none;
             display: none;
             will-change: transform;
         }
-        body {
-            overscroll-behavior: none;
+        #kursor::before, #kursor::after {
+            content: "";
+            position: absolute;
+            background: var(--yellow);
+        }
+        #kursor::before { left: 50%; top: -6px; width: 2px; height: 26px; margin-left: -1px; }
+        #kursor::after { top: 50%; left: -6px; height: 2px; width: 26px; margin-top: -1px; }
+
+        @media (max-width: 400px) {
+            .dialog h1 { font-size: 10px; }
+            .dialog p { font-size: 8px; }
+            #pad { height: 110px; }
         }
     </style>
 </head>
-<body class="bg-gray-100 flex items-center justify-center h-screen">
+<body>
     <div id="kursor"></div>
 
-    <div class="flex flex-col items-center">
-        <div id="typed-strings" hidden>
-            <p>
-                Bahagia itu bila kamu dan aku telah menjadi kita.<br>
-                Menjadi teman memang menyenangkan. Akan lebih mengesankan jika kamu menjadi di hati.<br><br>
-                Tak ragu lagi untuk ungkapkan kepada seseorang yang ada di hati. Yaitu kamu.<br>
-                Setelah hari berlalu, aku yakin kamu pilihanku.<br>
-                Tak hanya menyenangkan, aku yakin kamu dapat menjadi diandalkan di masa depan.<br>
-                <br>
-                Kamu mau nggak jadi pacarku?
-            </p>
-          </div>
-        <div class="bg-white p-8 rounded-lg shadow-md mb-4">
-            <h1 class="text-2xl font-semibold mb-4">Hi, <b id="nama"></b></h1>
-            <p class="text-gray-600 mb-4" id="ungkapan"></p>
+    <div class="frame">
+        <div class="hud">
+            <span>PLAYER 1</span>
+            <span>STAGE 1</span>
+            <span>&hearts; &hearts; &hearts;</span>
         </div>
 
-        <div class="container" id="buttons" hidden>
-            <button id="terima" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-blue-600" onclick="accept()">MAU!</button>
-            <button class="absolute bg-red-500 text-white px-4 py-2 rounded hover:bg-green-600" id="pindah">GAMAU!!!</button>
+        <div class="dialog">
+            <h1>Hi, <b id="nama"></b></h1>
+            <p id="ungkapan"></p>
+            <div id="typed-strings" hidden>
+                <p>Bahagia itu bila kamu dan aku telah menjadi kita.
+Menjadi teman memang menyenangkan. Akan lebih mengesankan jika kamu menjadi di hati.
+
+Tak ragu lagi untuk ungkapkan kepada seseorang yang ada di hati. Yaitu kamu.
+Setelah hari berlalu, aku yakin kamu pilihanku.
+Tak hanya menyenangkan, aku yakin kamu dapat menjadi diandalkan di masa depan.
+
+Kamu mau nggak jadi pacarku?</p>
+            </div>
         </div>
+
+        <div id="buttons" hidden>
+            <button id="terima" onclick="accept()">MAU!</button>
+            <button id="pindah">GAMAU!!!</button>
+        </div>
+
+        <div id="pad" hidden>TRACKPAD<br>GESER = KURSOR &middot; TAP = KLIK</div>
 
         <noscript>
-            <p class="text-red-500">Nyalain dong javascript nya!</p>
+            <p style="color:var(--red);font-size:8px">Nyalain dong javascript nya!</p>
         </noscript>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/darkmode-js@1.5.7/lib/darkmode-js.min.js"></script>
     <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
     <script>
         let url = window.location.pathname;
         let nama = url.replace(/^\/+|\/+$/g, "");
         let jeneng = decodeURIComponent(nama);
-        const allButton = $("#buttons");
 
         function ucwords(str) {
             return (str + '').replace(/^(.)|\s+(.)/g, function ($1) {
@@ -99,43 +246,29 @@
         }
 
         function accept() {
-            let nama = $("#nama").text();
-            $("#ungkapan").html(`Terima kasih <b id="nama2">${nama}</b> telah menerima aku yang jelek miskin ini menjadi kekasihmu.`);
-            allButton.remove();
+            const namaEl = document.getElementById("nama");
+            document.getElementById("ungkapan").innerHTML =
+                "Terima kasih <b>" + namaEl.textContent + "</b> telah menerima aku yang jelek miskin ini menjadi kekasihmu.";
+            const btns = document.getElementById("buttons");
+            const pad = document.getElementById("pad");
+            if (btns) btns.remove();
+            if (pad) pad.remove();
+            const k = document.getElementById("kursor");
+            if (k) k.remove();
         }
 
-        /* Dark Mode */
-        const options = {
-            bottom: '32px',
-            right: '32px',
-            left: 'unset',
-            time: '0.5s',
-            mixColor: '#fff',
-            backgroundColor: '#F5F5F5',
-            buttonColorDark: '#121212',
-            buttonColorLight: '#fff',
-            saveInCookies: true,
-            label: '🌓',
-            autoMatchOsTheme: true
-        }
-
-        function addDarkmodeWidget() {
-            new Darkmode(options).showWidget();
-        }
-        /* End */
-
-        $(document).ready(function () {
-            $(window).on("load", function () {
-                $("title").text("Hi, " + ucwords(jeneng));
-                $("#nama").text(ucwords(jeneng));
-            });
-
+        document.addEventListener("DOMContentLoaded", function () {
             const pindahEl = document.getElementById("pindah");
             const terimaEl = document.getElementById("terima");
             const kursorEl = document.getElementById("kursor");
+            const padEl = document.getElementById("pad");
+            const buttonsEl = document.getElementById("buttons");
             const RADIUS = 90;          // jarak kursor (px) biar tombol kabur
             const isTouch = window.matchMedia("(hover: none)").matches || "ontouchstart" in window;
             let px = -9999, py = -9999;
+
+            document.title = "Hi, " + ucwords(jeneng);
+            document.getElementById("nama").textContent = ucwords(jeneng);
 
             function distToButton(x, y) {
                 const r = pindahEl.getBoundingClientRect();
@@ -143,14 +276,12 @@
                 const dy = Math.max(r.top - y, 0, y - r.bottom);
                 return Math.hypot(dx, dy);
             }
-
             function inRect(r, x, y) {
                 return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
             }
 
             function kabur() {
-                const w = pindahEl.offsetWidth;
-                const h = pindahEl.offsetHeight;
+                const w = pindahEl.offsetWidth, h = pindahEl.offsetHeight;
                 const maxX = Math.max(0, window.innerWidth - w);
                 const maxY = Math.max(0, window.innerHeight - h);
                 const m = terimaEl.getBoundingClientRect();
@@ -160,13 +291,11 @@
                     const x = Math.random() * maxX;
                     const y = Math.random() * maxY;
                     const cx = x + w / 2, cy = y + h / 2;
-
                     // jangan balik ke deket kursor
                     if (Math.hypot(cx - px, cy - py) < RADIUS) continue;
                     // jangan nimpa tombol MAU
                     if (x + w > m.left - pad && x < m.right + pad &&
                         y + h > m.top - pad && y < m.bottom + pad) continue;
-
                     pindahEl.style.left = x + "px";
                     pindahEl.style.top = y + "px";
                     return;
@@ -178,50 +307,64 @@
             pindahEl.style.left = "50%";
             pindahEl.style.top = "50%";
 
-            // ---- HP: jari jadi "mouse". Geser jari = gerakin kursor, angkat jari = klik ----
-            let curX = window.innerWidth / 2, curY = window.innerHeight / 2;
-            let dragging = false, lastX = 0, lastY = 0;
-
-            function gerakKursor(x, y) {
-                curX = Math.min(Math.max(0, x), window.innerWidth);
-                curY = Math.min(Math.max(0, y), window.innerHeight);
-                kursorEl.style.transform = `translate(${curX}px,${curY}px)`;
-                px = curX;
-                py = curY;
-                if (pindahEl.isConnected && distToButton(px, py) < RADIUS) kabur();
+            // posisi awal: di kanan tombol MAU (baru muncul setelah ngetik selesai)
+            function taruhAwal() {
+                const m = terimaEl.getBoundingClientRect();
+                const w = pindahEl.offsetWidth, h = pindahEl.offsetHeight;
+                pindahEl.style.left = Math.min(m.right + 16, window.innerWidth - w) + "px";
+                pindahEl.style.top  = Math.min(m.top, window.innerHeight - h) + "px";
+                px = -9999; py = -9999;   // jangan sampai langsung kabur
             }
 
+            // GAMAU gak boleh pernah kena klik
+            pindahEl.addEventListener("click", function (e) { e.preventDefault(); });
+            // jari nyentuh GAMAU langsung (lewat trackpad pun) -> kabur
+            pindahEl.addEventListener("touchstart", function (e) {
+                const t = e.touches[0];
+                px = t.clientX; py = t.clientY;
+                kabur();
+            }, { passive: true });
+
             if (isTouch) {
+                // ---- HP: trackpad virtual ----
+                padEl.hidden = false;
                 kursorEl.style.display = "block";
+
+                let curX = window.innerWidth / 2;
+                let curY = window.innerHeight / 2;
+                let lastX = 0, lastY = 0, moved = false, downT = 0;
+                const GAIN = 1.6;   // kecepatan kursor per gerak jari
+
+                function gerakKursor(x, y) {
+                    curX = Math.min(Math.max(0, x), window.innerWidth);
+                    curY = Math.min(Math.max(0, y), window.innerHeight);
+                    kursorEl.style.transform = `translate(${curX}px,${curY}px)`;
+                    px = curX; py = curY;
+                    if (pindahEl.isConnected && distToButton(px, py) < RADIUS) kabur();
+                }
                 gerakKursor(curX, curY);
 
-                document.addEventListener("touchstart", function (e) {
+                padEl.addEventListener("touchstart", function (e) {
                     const t = e.changedTouches[0];
-                    dragging = true;
-                    lastX = t.clientX;
-                    lastY = t.clientY;
-                    // kursor boleh kelamaan diem di deket tombol -> kabur pas disentuh
-                    if (pindahEl.isConnected && distToButton(curX, curY) < RADIUS) kabur();
-                }, { passive: true });
+                    lastX = t.clientX; lastY = t.clientY;
+                    moved = false; downT = Date.now();
+                    e.preventDefault();
+                }, { passive: false });
 
-                document.addEventListener("touchmove", function (e) {
-                    if (!dragging) return;
+                padEl.addEventListener("touchmove", function (e) {
                     const t = e.changedTouches[0];
-                    gerakKursor(curX + (t.clientX - lastX), curY + (t.clientY - lastY));
-                    lastX = t.clientX;
-                    lastY = t.clientY;
-                }, { passive: true });
+                    const dx = t.clientX - lastX, dy = t.clientY - lastY;
+                    if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+                    lastX = t.clientX; lastY = t.clientY;
+                    gerakKursor(curX + dx * GAIN, curY + dy * GAIN);
+                    e.preventDefault();
+                }, { passive: false });
 
-                // halaman mulai ke-scroll -> lepas kendali kursor biar scroll jalan normal
-                window.addEventListener("scroll", function () {
-                    dragging = false;
-                }, { passive: true });
-
-                document.addEventListener("touchend", function () {
-                    const wasDragging = dragging;
-                    dragging = false;
-                    // angkat jari di atas tombol MAU = klik
-                    if (wasDragging && terimaEl.isConnected && inRect(terimaEl.getBoundingClientRect(), curX, curY)) {
+                padEl.addEventListener("touchend", function () {
+                    // tap di trackpad (tanpa geser) = klik di posisi kursor
+                    if (!moved && Date.now() - downT < 400 &&
+                        terimaEl.isConnected &&
+                        inRect(terimaEl.getBoundingClientRect(), curX, curY)) {
                         accept();
                     }
                 }, { passive: true });
@@ -229,33 +372,19 @@
                 // ---- PC: kursor native ----
                 document.addEventListener("pointermove", function (e) {
                     if (!pindahEl.isConnected) return;
-                    px = e.clientX;
-                    py = e.clientY;
+                    px = e.clientX; py = e.clientY;
                     if (distToButton(px, py) < RADIUS) kabur();
                 }, { passive: true });
             }
 
-            // GAMAU gak boleh pernah kena klik
-            pindahEl.addEventListener("click", function (e) {
-                e.preventDefault();
-            });
-
-            // jari nyentuh GAMAU langsung (tanpa noda kursor) -> tetap kabur
-            pindahEl.addEventListener("touchstart", function (e) {
-                const t = e.touches[0];
-                px = t.clientX;
-                py = t.clientY;
-                kabur();
-            }, { passive: true });
-
-            $(window).on('load', addDarkmodeWidget);
-
             new Typed('#ungkapan', {
                 stringsElement: '#typed-strings',
-                typeSpeed: 30,
-                onComplete: (self) => {
-                    allButton.show();
-                },
+                typeSpeed: 22,
+                cursorChar: "_",
+                onComplete: function () {
+                    buttonsEl.hidden = false;
+                    taruhAwal();
+                }
             });
         });
     </script>
