@@ -70,7 +70,7 @@
             display: flex;
             flex-direction: column;
             gap: 12px;
-            padding: 14px 16px 8px;
+            padding: 14px 16px 12px;
             border-radius: 26px;
             background: linear-gradient(160deg, var(--shell-a), var(--shell-b) 72%);
             box-shadow:
@@ -173,6 +173,9 @@
             z-index: 5;
         }
         #buttons[hidden] { display: none; }
+        /* di HP tombol jawaban gak boleh bisa ditap langsung: wajib lewat crosshair + A */
+        body.is-touch #terima,
+        body.is-touch #pindah { pointer-events: none; }
 
         button {
             font-family: inherit;
@@ -370,7 +373,6 @@ Kamu mau nggak jadi pacarku?</p>
             </div>
 
             <div class="ab">
-                <button id="btnB" aria-label="Tombol B">B</button>
                 <button id="btnA" aria-label="Tombol A">A</button>
             </div>
         </div>
@@ -379,8 +381,6 @@ Kamu mau nggak jadi pacarku?</p>
             <button id="btnSelect" aria-label="Select">select</button>
             <button id="btnStart" aria-label="Start">start</button>
         </div>
-
-        <div class="brand">tasto</div>
     </div>
 
     <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
@@ -415,6 +415,7 @@ Kamu mau nggak jadi pacarku?</p>
             const buttonsEl = document.getElementById("buttons");
             const AVOID = 120;   // posisi baru GAMAU wajib minimal sejauh ini dari kursor
             const isTouch = window.matchMedia("(hover: none)").matches || "ontouchstart" in window;
+            if (isTouch) document.body.classList.add("is-touch");
             let px = -9999, py = -9999;
             let curX = window.innerWidth / 2, curY = window.innerHeight / 2;
             let typingDone = false;
@@ -565,13 +566,6 @@ Kamu mau nggak jadi pacarku?</p>
             /* ---------- A: konfirmasi (pilih MAU) ---------- */
             document.getElementById("btnA").addEventListener("click", function () {
                 if (terimaEl.isConnected) accept();
-            });
-
-            /* ---------- B: usir GAMAU ---------- */
-            document.getElementById("btnB").addEventListener("click", function () {
-                if (!pindahEl.isConnected) return;
-                px = curX; py = curY;
-                kabur();
             });
 
             /* ---------- select: reticle balik ke tengah ---------- */
