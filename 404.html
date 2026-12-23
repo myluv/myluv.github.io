@@ -208,30 +208,34 @@
             padding: 2px 6px 0;
         }
         .dpad {
-            display: grid;
-            grid-template-columns: repeat(3, 30px);
-            grid-template-rows: repeat(3, 30px);
+            position: relative;
+            width: 84px;
+            height: 84px;
             flex: 0 0 auto;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 40%, #3a3a42, #1e1e23 78%);
+            border: 2px solid #0f0f14;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, .6), inset 0 -1px 0 rgba(255, 255, 255, .05);
+            touch-action: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
-        .dpad button {
-            background: #33333a;
-            border-color: #0f0f14;
-            color: #8b8b95;
-            font-size: 7px;
-            padding: 0;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
-            touch-action: manipulation;
+        .dpad::after {
+            content: "";
+            position: absolute;
+            inset: 12px;
+            border-radius: 50%;
+            border: 1px dashed rgba(255, 255, 255, .07);
         }
-        .dpad button:active { background: #4a4a54; }
-        #dpadUp    { grid-area: 1 / 2; border-radius: 3px 3px 0 0; }
-        #dpadLeft  { grid-area: 2 / 1; border-radius: 3px 0 0 3px; }
-        #dpadRight { grid-area: 2 / 3; border-radius: 0 3px 3px 0; }
-        #dpadDown  { grid-area: 3 / 2; border-radius: 0 0 3px 3px; }
-        .dpad .hub {
-            grid-area: 2 / 2;
-            background: #2b2b31;
-            border-top: 1px solid #0f0f14;
-            border-bottom: 1px solid #0f0f14;
+        #knob {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 38% 32%, #56565f, #2a2a30 75%);
+            border: 2px solid #101015;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .12);
+            will-change: transform;
         }
 
         .grille {
@@ -317,7 +321,8 @@
         @media (max-height: 700px) {
             .console { gap: 9px; padding: 11px 14px 6px; }
             .screen { height: clamp(200px, 46vh, 300px); }
-            .dpad { grid-template-columns: repeat(3, 26px); grid-template-rows: repeat(3, 26px); }
+            .dpad { width: 72px; height: 72px; }
+            #knob { width: 34px; height: 34px; }
             .ab button { width: 40px; height: 40px; }
             .screen-body p { font-size: 6px; }
             .screen-body { padding: 22px 10px 8px; }
@@ -354,12 +359,8 @@ Kamu mau nggak jadi pacarku?</p>
         </div>
 
         <div class="controls">
-            <div class="dpad">
-                <button id="dpadUp" aria-label="Atas">&#9650;</button>
-                <button id="dpadLeft" aria-label="Kiri">&#9664;</button>
-                <div class="hub"></div>
-                <button id="dpadRight" aria-label="Kanan">&#9654;</button>
-                <button id="dpadDown" aria-label="Bawah">&#9660;</button>
+            <div class="dpad" id="stick">
+                <div id="knob"></div>
             </div>
 
             <div class="grille" aria-hidden="true">
@@ -487,38 +488,78 @@ Kamu mau nggak jadi pacarku?</p>
                 kabur();
             }, { passive: true });
 
-            /* ---------- D-pad: gerakin reticle ---------- */
-            const STEP = 30;
-            function nudge(dx, dy) { gerakReticle(curX + dx, curY + dy); }
+            /* ---------- analog stick: gerakin reticle ---------- */
+            const stickEl = document.getElementById("stick");
+            const knobEl = document.getElementById("knob");
+            const DEAD = 0.18;          // deadzone (0..1)
+            const SPEED = 6.5;          // px reticle per frame di full tilt
+            let stickActive = false, stickId = null;
+            let vx = 0, vy = 0;
 
-            const dpadMap = {
-                dpadUp:    [0, -1],
-                dpadDown:  [0, 1],
-                dpadLeft:  [-1, 0],
-                dpadRight: [1, 0]
-            };
-            Object.keys(dpadMap).forEach(function (id) {
-                const el = document.getElementById(id);
-                const d = dpadMap[id];
-                let timer = null, delay = null;
+            function stickCenter() {
+                const r = stickEl.getBoundingClientRect();
+                return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2 - 6];
+            }
+            function setStick(e) {
+                const c = stickCenter();
+                let dx = e.clientX - c[0], dy = e.clientY - c[1];
+                const len = Math.hypot(dx, dy) || 1;
+                const maxR = c[2];
+                const cl = Math.min(len, maxR);
+                const nx = (dx / len) * (cl / maxR);
+                const ny = (dy / len) * (cl / maxR);
+                knobEl.style.transform = "translate(" + (nx * maxR) + "px," + (ny * maxR) + "px)";
+                const dead = DEAD;
+                if (Math.hypot(nx, ny) < dead) { vx = vy = 0; return; }
+                vx = nx; vy = ny;
+            }
+            function releaseStick() {
+                stickActive = false; stickId = null; vx = vy = 0;
+                knobEl.style.transform = "translate(0,0)";
+            }
 
-                function startHold(e) {
-                    e.preventDefault();
-                    nudge(d[0] * STEP, d[1] * STEP);
-                    delay = setTimeout(function () {
-                        timer = setInterval(function () { nudge(d[0] * STEP, d[1] * STEP); }, 70);
-                    }, 320);
+            stickEl.addEventListener("pointerdown", function (e) {
+                e.preventDefault();
+                stickActive = true; stickId = e.pointerId;
+                try { stickEl.setPointerCapture(e.pointerId); } catch (err) {}
+                setStick(e);
+            });
+            stickEl.addEventListener("pointermove", function (e) {
+                if (!stickActive || e.pointerId !== stickId) return;
+                e.preventDefault();
+                setStick(e);
+            });
+            ["pointerup", "pointercancel", "pointerleave"].forEach(function (t) {
+                stickEl.addEventListener(t, function (e) {
+                    if (e.pointerId !== stickId) return;
+                    releaseStick();
+                });
+            });
+
+            // loop gerakin reticle selama stick miring
+            let lastT = 0;
+            function stickLoop(t) {
+                if (!lastT) lastT = t;
+                const dt = Math.min(t - lastT, 40);
+                lastT = t;
+                if (vx || vy) {
+                    const f = (dt / 16.7) * SPEED;
+                    gerakReticle(curX + vx * f, curY + vy * f);
                 }
-                function stopHold() {
-                    clearTimeout(delay);
-                    clearInterval(timer);
-                    timer = delay = null;
-                }
-                el.addEventListener("pointerdown", startHold);
-                el.addEventListener("pointerup", stopHold);
-                el.addEventListener("pointerleave", stopHold);
-                el.addEventListener("pointercancel", stopHold);
-                el.addEventListener("click", function (e) { e.preventDefault(); });
+                requestAnimationFrame(stickLoop);
+            }
+            requestAnimationFrame(stickLoop);
+
+            // keyboard panah (desktop) buat nudge halus
+            document.addEventListener("keydown", function (e) {
+                const k = e.key;
+                if (k === "ArrowUp") gerakReticle(curX, curY - 24);
+                else if (k === "ArrowDown") gerakReticle(curX, curY + 24);
+                else if (k === "ArrowLeft") gerakReticle(curX - 24, curY);
+                else if (k === "ArrowRight") gerakReticle(curX + 24, curY);
+                else if (k === "Enter" || k === " ") { if (terimaEl.isConnected) accept(); return; }
+                else return;
+                e.preventDefault();
             });
 
             /* ---------- A: konfirmasi (pilih MAU) ---------- */
