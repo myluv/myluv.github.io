@@ -423,16 +423,34 @@ Kamu mau nggak jadi pacarku?</p>
                 return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
             }
 
+            // viewport yang beneran kelihatan (visualViewport: aman dari toolbar HP/zoom)
+            function vp() {
+                const vv = window.visualViewport;
+                if (vv) return { x: vv.offsetLeft, y: vv.offsetTop, w: vv.width, h: vv.height };
+                return { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight };
+            }
+
+            // batas aman biar tombol gak pernah keluar layar
+            function clampPos(x, y, w, h) {
+                const v = vp(), M = 10;
+                return {
+                    x: Math.min(Math.max(x, v.x + M), Math.max(v.x + M, v.x + v.w - w - M)),
+                    y: Math.min(Math.max(y, v.y + M), Math.max(v.y + M, v.y + v.h - h - M))
+                };
+            }
+
             function kabur() {
                 const w = pindahEl.offsetWidth, h = pindahEl.offsetHeight;
-                const maxX = Math.max(0, window.innerWidth - w);
-                const maxY = Math.max(0, window.innerHeight - h);
+                const v = vp(), M = 10;
+                const minX = v.x + M, minY = v.y + M;
+                const maxX = Math.max(minX, v.x + v.w - w - M);
+                const maxY = Math.max(minY, v.y + v.h - h - M);
                 const m = terimaEl.getBoundingClientRect();
                 const pad = 12;
 
                 for (let i = 0; i < 40; i++) {
-                    const x = Math.random() * maxX;
-                    const y = Math.random() * maxY;
+                    const x = minX + Math.random() * (maxX - minX);
+                    const y = minY + Math.random() * (maxY - minY);
                     const cx = x + w / 2, cy = y + h / 2;
                     if (Math.hypot(cx - px, cy - py) < AVOID) continue;
                     if (x + w > m.left - pad && x < m.right + pad &&
@@ -441,8 +459,23 @@ Kamu mau nggak jadi pacarku?</p>
                     pindahEl.style.top = y + "px";
                     return;
                 }
-                pindahEl.style.left = Math.random() * maxX + "px";
-                pindahEl.style.top = Math.random() * maxY + "px";
+                pindahEl.style.left = (minX + Math.random() * (maxX - minX)) + "px";
+                pindahEl.style.top = (minY + Math.random() * (maxY - minY)) + "px";
+            }
+
+            // kalau layar berubah (toolbar HP muncul, rotasi, zoom) -> tarik tombol balik ke dalam
+            function jagaDalamLayar() {
+                if (!pindahEl.isConnected) return;
+                const r = pindahEl.getBoundingClientRect();
+                const p = clampPos(r.left, r.top, r.width, r.height);
+                pindahEl.style.left = p.x + "px";
+                pindahEl.style.top = p.y + "px";
+            }
+            window.addEventListener("resize", jagaDalamLayar);
+            window.addEventListener("orientationchange", function () { setTimeout(jagaDalamLayar, 250); });
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener("resize", jagaDalamLayar);
+                window.visualViewport.addEventListener("scroll", jagaDalamLayar);
             }
 
             function gerakReticle(x, y) {
@@ -458,8 +491,9 @@ Kamu mau nggak jadi pacarku?</p>
             function taruhAwal() {
                 const m = terimaEl.getBoundingClientRect();
                 const w = pindahEl.offsetWidth, h = pindahEl.offsetHeight;
-                pindahEl.style.left = Math.min(m.right + 12, window.innerWidth - w - 4) + "px";
-                pindahEl.style.top  = Math.min(m.top, window.innerHeight - h - 4) + "px";
+                const p = clampPos(m.right + 12, m.top, w, h);
+                pindahEl.style.left = p.x + "px";
+                pindahEl.style.top = p.y + "px";
                 px = -9999; py = -9999;
             }
 
